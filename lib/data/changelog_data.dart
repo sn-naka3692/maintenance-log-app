@@ -20,6 +20,15 @@ class ChangelogEntry {
 /// 新しい更新ほどリストの先頭に追加すること。
 const List<ChangelogEntry> changelogEntries = [
   ChangelogEntry(
+    version: '1.2.65',
+    date: '2026-12-11',
+    title: '月次CSVエクスポートで過去月の選択に対応',
+    details: [
+      '月次CSVエクスポートの実行時にカレンダーで対象月を選べるようになりました(既定は前月)。',
+      '過去の任意の月を選んで再出力でき、出力済み記録も選択した月に付きます。',
+    ],
+  ),
+  ChangelogEntry(
     version: '1.2.64',
     date: '2026-11-24',
     title: '点検で発生した修理の自動案件登録',

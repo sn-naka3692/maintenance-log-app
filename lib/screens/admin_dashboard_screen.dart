@@ -147,10 +147,34 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   /// ブロック」機能により、実際には一部カテゴリ(多くの場合、2番目以降)
   /// しか受信できない不具合が発生していた。1回の操作で全カテゴリを確実に
   /// 受け取れるよう、ZIPへ一括圧縮してから1回だけ出力する方式に変更した。
+  /// 【過去月出力対応・v1.2.65】対象月をカレンダーで選択する。
+  /// 既定は従来どおり前月。過去の任意の月を選ぶと、その月の日報データで
+  /// CSV(ZIP)出力・出力済み記録が行える(月次の締め後出しに対応)。
+  Future<bool> _pickExportMonth() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _targetMonth,
+      firstDate: DateTime(2025, 1, 1),
+      lastDate: DateTime.now(),
+      helpText: '対象月を選択(月のどこを選んでもその月全体が対象)',
+    );
+    if (picked == null) return false;
+    if (!mounted) return false;
+    setState(() => _targetMonth = DateTime(picked.year, picked.month));
+    try {
+      await _loadMonthlyStatus();
+    } catch (_) {
+      // 出力状況の再取得に失敗しても出力自体は続行できる。
+    }
+    return true;
+  }
+
   Future<void> _runMonthlyExport(
     List<WorkReport> allReports, {
     required bool saveToDevice,
   }) async {
+    // 【過去月出力対応・v1.2.65】対象月を選ぶ(キャンセルで中止)。
+    if (!await _pickExportMonth()) return;
     final appState = context.read<AppState>();
     final monthly = CsvExporter.filterByMonth(
       allReports,
