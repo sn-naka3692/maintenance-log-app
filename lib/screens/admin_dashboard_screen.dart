@@ -42,7 +42,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   bool _monthlyStatusLoading = true;
   bool _monthlyExportRunning = false;
   // リマインドの対象は「前月」(まだ月末まで作業日が確定していない今月分は対象外)。
-  late final DateTime _targetMonth = _computePreviousMonth(DateTime.now());
+  // 【過去月出力対応・v1.2.65】対象月は出力時にカレンダーで変更可能(既定=前月)。
+  late DateTime _targetMonth = _computePreviousMonth(DateTime.now());
 
   // ------------------------------------------------------------
   // 【月末チェック(日報記入率)機能】ON/OFFトグル関連
